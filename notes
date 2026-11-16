@@ -1,0 +1,10 @@
+What you own technically
+From tutor V3 and the project brief, your workstream covers:
+
+Backend and database — Supabase PostgreSQL setup, Drizzle ORM schema, migrations
+Supabase Auth — authentication integration, session handling, protected routes
+APIs and server actions — the server-side logic behind every feature
+Deterministic eligibility logic — the engine that checks profile data against opportunity criteria using plain code (no AI)
+DeepSeek integration — wiring up the Vercel AI SDK and @ai-sdk/deepseek, the compatibility test on deepseek-v4-flash, Zod validation of AI output
+Testing — especially eligibility rules, authorization boundaries and cross-user access denial
+Technical reviews — reviewing code alongside Joshua before anything is accepted
