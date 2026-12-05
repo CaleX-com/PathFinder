@@ -16,16 +16,14 @@ const signInSchema = z.object({
   password: z.string().min(1),
 });
 
-export async function signUpAction(formData: FormData) {
+export async function signUpAction(formData: FormData): Promise<void> {
   const parsed = signUpSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
     displayName: formData.get("displayName") ?? undefined,
   });
 
-  if (!parsed.success) {
-    return { error: "Invalid email or password (min 8 characters)." };
-  }
+  if (!parsed.success) redirect("/sign-up?error=invalid");
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signUp({
@@ -33,11 +31,10 @@ export async function signUpAction(formData: FormData) {
     password: parsed.data.password,
   });
 
-  if (error) return { error: error.message };
-  if (!data.user) return { error: "Sign-up failed. Please try again." };
+  if (error || !data.user) redirect("/sign-up?error=failed");
 
   await ensureUserRecord(
-    data.user.id,
+    data.user!.id,
     parsed.data.email,
     parsed.data.displayName
   );
@@ -45,15 +42,13 @@ export async function signUpAction(formData: FormData) {
   redirect("/dashboard");
 }
 
-export async function signInAction(formData: FormData) {
+export async function signInAction(formData: FormData): Promise<void> {
   const parsed = signInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
 
-  if (!parsed.success) {
-    return { error: "Invalid email or password." };
-  }
+  if (!parsed.success) redirect("/sign-in?error=invalid");
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({
@@ -61,7 +56,7 @@ export async function signInAction(formData: FormData) {
     password: parsed.data.password,
   });
 
-  if (error) return { error: error.message };
+  if (error) redirect("/sign-in?error=failed");
 
   redirect("/dashboard");
 }

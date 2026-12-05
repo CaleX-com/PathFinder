@@ -5,6 +5,7 @@ import { profiles } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireSession } from "@/lib/auth";
 import { z } from "zod";
+import { redirect } from "next/navigation";
 import type { UpsertProfileInput } from "./types";
 
 const profileSchema = z.object({
@@ -22,7 +23,24 @@ const profileSchema = z.object({
   careerGoals: z.string().max(2000).optional(),
 });
 
-export async function upsertProfileAction(input: UpsertProfileInput) {
+export async function upsertProfileAction(formData: FormData): Promise<void> {
+  const input: UpsertProfileInput = {
+    userType: (formData.get("userType") as string) || undefined,
+    nationality: (formData.get("nationality") as string) || undefined,
+    countryOfResidence: (formData.get("countryOfResidence") as string) || undefined,
+    educationStatus: (formData.get("educationStatus") as string) || undefined,
+    institutionName: (formData.get("institutionName") as string) || undefined,
+    courseField: (formData.get("courseField") as string) || undefined,
+    academicLevel: (formData.get("academicLevel") as string) || undefined,
+    graduationYear: formData.get("graduationYear") ? Number(formData.get("graduationYear")) : undefined,
+    nyscStatus: (formData.get("nyscStatus") as string) || undefined,
+    careerGoals: (formData.get("careerGoals") as string) || undefined,
+  };
+  await _upsertProfileAction(input);
+  redirect("/dashboard/profile?saved=true");
+}
+
+async function _upsertProfileAction(input: UpsertProfileInput) {
   const session = await requireSession();
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) {
